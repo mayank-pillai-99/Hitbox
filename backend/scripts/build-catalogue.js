@@ -11,6 +11,10 @@ const SIZE = 3000;
 const PAGE = 500;
 const OUT = new URL('../data/catalogue.json', import.meta.url);
 
+// IGDB keywords about shops, awards and technology rather than the game itself.
+const NOISE =
+    /steam|playstation|xbox|nintendo|kinect|achievement|trophies|trading card|award|e3 |pax |gamescom|digital distribution|bink|soundtrack release|cloud|downloadable|greatest hits|games on demand|backwards compat|60 fps|dolby|high definition|available on|ea app|been here before|protagonist.s name|platform exclusive|wasd|controller support|video game characters|polygonal|voice acting|difficulty level|instant kill|licensed game|easter egg|leaderboard|auto-sav|luna|google|metacritic|ps\d|unlockable|pegi|esrb|popular/i;
+
 const names = (rows) => (rows ?? []).map((r) => r.name);
 
 const rows = [];
@@ -21,8 +25,7 @@ for (let offset = 0; offset < SIZE; offset += PAGE) {
 
 // Rating counts tie, so a game can appear on two pages.
 const unique = [...new Map(rows.map((r) => [r.id, r])).values()];
-const known = new Set(unique.map((r) => r.id));
-const hours = await fetchTimes([...known]);
+const hours = await fetchTimes(unique.map((r) => r.id));
 
 const games = unique.map((row) => {
     const game = mapIGDBGame(row);
@@ -35,10 +38,9 @@ const games = unique.map((row) => {
         hours: hours.get(row.id) ?? null,
         genres: game.genre,
         themes: names(row.themes),
-        keywords: names(row.keywords),
+        keywords: names(row.keywords).filter((k) => !NOISE.test(k)),
         modes: names(row.game_modes),
         views: names(row.player_perspectives),
-        similar: (row.similar_games ?? []).filter((id) => known.has(id)),
         summary: row.summary.replace(/\s+/g, ' ').trim(),
     };
 });

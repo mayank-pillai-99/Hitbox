@@ -137,7 +137,7 @@ export const buildTimeToBeatQuery = (ids) => {
 // expansions, remakes, remasters and expanded editions that have a cover and a summary.
 const CATALOGUE_TYPES = [0, 4, 8, 9, 10];
 const CATALOGUE_FIELDS =
-    'name, slug, cover.url, first_release_date, total_rating, total_rating_count, summary, genres.name, themes.name, keywords.name, game_modes.name, player_perspectives.name, similar_games';
+    'name, slug, cover.url, first_release_date, total_rating, total_rating_count, summary, genres.name, themes.name, keywords.name, game_modes.name, player_perspectives.name';
 
 export const buildCatalogueQuery = ({ limit, offset }) => {
     if (!Number.isInteger(limit) || limit < 1 || limit > 500) throw new TypeError('limit must be 1 to 500');
