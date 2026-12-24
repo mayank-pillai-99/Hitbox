@@ -67,43 +67,6 @@ flowchart LR
 - **CI** (GitHub Actions) runs lint, formatting, tests and the build for both apps on every push.
 - Validation on every route, rate limiting, security headers, structured logging, and a short list of [known gaps](docs/security.md).
 
-## Changelog
-
-### Search by meaning: the page (December 2026)
-- **What**: a *Find* page takes a request in plain English and shows ranked games with reasons, next to a table of how well the search scores.
-- **Why**: a claim that search is "smart" should come with its measurement, including where it is weak.
-- **Number**: on the live server, the first search after a start took 6.2 s (it loads the catalogue) and the next three took 0.4 to 1.5 s.
-- **Kept honest**: the table reads the evaluation's own output, and a test fails if the ranker changes without re-running it.
-- **Limit**: it knows 3,000 games, and hours come from IGDB, which has a few wrong ones (Monster Train is listed at 1 hour).
-
-### Search by meaning: ranker and evaluation (December 2026)
-- **What**: `GET /api/search/describe` ranks 3,000 games for a plain-English request and gives a one-line reason for each, built only from IGDB tags and the member's own ratings.
-- **Why**: keyword search can't answer "something like Stardew but with combat, under 20 hours".
-- **Number**: nDCG@10 of 0.550 against 0.330 for keyword search, on 60 queries held back from tuning. Enforcing hour limits and leaving out the named game takes keyword search to 0.439 by itself.
-- **How it was graded**: by an AI (Claude), without seeing which ranker found which game. See [backend/eval](backend/eval/README.md).
-- **Limit**: "like X but Y" requests are still weak (0.315), and personal taste isn't part of the score.
-
-### Serve the home page while the API sleeps (December 2026)
-- **What**: Vercel caches the home page with its data and refreshes it in the background; a failed refresh keeps the last good page.
-- **Why**: the API sleeps when idle, and the GitHub job meant to keep it awake never could. That job is now deleted.
-- **Number**: with the API refusing every request, a local production build still served the full page in about 10 ms.
-- **Tradeoff**: chosen over an external pinger, which would use about 744 of the 750 free Render hours that several projects share.
-- **Limit**: other pages still wait for the server to wake after a quiet spell.
-
-### Keep adult games out of "Popular this week" (December 2026)
-- **What**: the section, and the list it falls back to, leave out games IGDB tags with its "Erotic" theme.
-- **Why**: it follows IGDB's most-visited list, and an adult game had reached the home page.
-- **Number**: 9 of the 40 games it draws from carried that tag when this shipped.
-- **Kept**: mainstream 18-rated games such as Grand Theft Auto, because the filter uses the theme, not age ratings.
-- **Limit**: it relies on IGDB's tagging, and browse and search are not filtered.
-
-### Retry while the API server wakes (December 2026)
-- **What**: pages retry failed reads for about 90 seconds and show a "server is waking up" notice meanwhile.
-- **Why**: Render sometimes rejects requests to a sleeping free service with a 429, and every section then showed "Could not load".
-- **Number**: against a simulated server that rejected everything for 20 seconds, all 5 homepage requests had recovered by 22.1 seconds and no section failed.
-- **Also learned**: the GitHub keep-awake job ran 251 times in 60 days instead of about 8,600, so it never kept the server awake.
-- **Limit**: logging in or posting while the server is asleep can still fail, because writes are not repeated.
-
 ## Tech stack
 
 Next.js 16 · React 19 · Tailwind CSS 4 · Express 5 · MongoDB and Mongoose · zod · JWT and bcrypt · pino · helmet · IGDB (via Twitch OAuth) · Vitest · Testing Library · GitHub Actions · Vercel and Render.
