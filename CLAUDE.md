@@ -59,6 +59,7 @@ The look is flat "graphic realism" (inspired by marathonthegame.com): solid pane
 - Every dialog uses `ui/Modal` (labelled, Esc, focus trap, focus returns). Icon-only buttons need `aria-label`; interactive targets are at least 44px; muted text must use `text-muted`/`text-dim` (both pass AA), not `text-zinc-600`.
 - Filters, sort and page live in the URL (`useSearchParams`) so views survive reload and sharing.
 - Game, list and member pages are a server `page.js` (with `generateMetadata`) wrapping a client component, keyed by id.
+- The home page is an ISR server `page.js` that passes a data snapshot to `HomeView.jsx`. `utils/homeSnapshot.js` must throw when a rebuild can't load everything, so Next.js keeps the last good page.
 - `<img>` is deliberate (IGDB's CDN, user avatars), so `@next/next/no-img-element` is off; don't switch to `next/image` without weighing Vercel's image-optimisation quota.
 - `next build` and `next dev` share `.next`: stop the dev server (and delete `.next`) before building, or dev serves 404s.
 - Tests: `npm test` in `frontend/` (vitest + Testing Library; spies on rejected promises: use plain functions, not `vi.fn()`, or vitest reports them unhandled).

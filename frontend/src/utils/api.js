@@ -20,7 +20,7 @@ api.interceptors.request.use(
         }
         // Start timing the request; the response interceptors below stop it. A retry keeps the original
         // timer, so the "server is waking up" notice covers the whole wait.
-        config.finishTracking ??= trackRequest();
+        if (!config.background) config.finishTracking ??= trackRequest();
         return config;
     },
     (error) => Promise.reject(error)

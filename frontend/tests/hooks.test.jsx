@@ -92,6 +92,24 @@ describe('useApi', () => {
         expect(result.current.refreshing).toBe(false);
     });
 
+    it('shows initial data at once and quietly refreshes it', async () => {
+        const next = deferred();
+        impl = () => next.promise;
+        const { result } = renderHook(() => useApi('/x', undefined, { initialData: 'snapshot' }));
+        expect(result.current).toMatchObject({ data: 'snapshot', loading: false, refreshing: true });
+        expect(calls.at(-1)).toMatchObject(['/x', { background: true }]);
+
+        await act(async () => { next.resolve({ data: 'fresh' }); });
+        expect(result.current).toMatchObject({ data: 'fresh', refreshing: false });
+    });
+
+    it('keeps initial data when the refresh fails', async () => {
+        impl = () => Promise.reject(new Error('asleep'));
+        const { result } = renderHook(() => useApi('/x', undefined, { initialData: 'snapshot' }));
+        await waitFor(() => expect(result.current.refreshing).toBe(false));
+        expect(result.current).toMatchObject({ data: 'snapshot', error: null, loading: false });
+    });
+
     it('does nothing while disabled', async () => {
         const { result } = renderHook(() => useApi('/x', undefined, { enabled: false }));
         expect(result.current.loading).toBe(false);

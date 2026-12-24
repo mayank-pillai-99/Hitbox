@@ -6,7 +6,7 @@ A full-stack social app for gamers in the spirit of Letterboxd and Backloggd, wi
 
 **[Live site](https://hitbox-6d3o.vercel.app)** · **[API health](https://hitbox-b83d.onrender.com/health)**
 
-> The API runs on a free tier that sleeps when quiet. The first request after a quiet spell can take up to a minute; the site says so and keeps retrying until the data arrives.
+> The API runs on a free tier that sleeps when quiet. The home page is served from a snapshot, so it always loads at once. Other pages can take up to a minute after a quiet spell; the site says so and keeps retrying until the data arrives.
 
 ![Home page](docs/images/home.jpg)
 
@@ -56,6 +56,7 @@ flowchart LR
 - ["Popular this week" blends two signals](docs/decisions/0003-trending-blends-igdb-and-hitbox.md)
 - [A flat design system, and plain `<img>` tags](docs/decisions/0004-flat-design-and-plain-img.md)
 - [The backlog planner and taste match](docs/decisions/0005-backlog-and-taste-match.md)
+- [The home page is served from a snapshot, not kept awake by pings](docs/decisions/0006-serve-the-home-page-from-a-snapshot.md)
 - [Security notes and known gaps](docs/security.md)
 
 ## Quality
@@ -66,6 +67,13 @@ flowchart LR
 - Validation on every route, rate limiting, security headers, structured logging, and a short list of [known gaps](docs/security.md).
 
 ## Changelog
+
+### Serve the home page while the API sleeps (December 2026)
+- **What**: Vercel caches the home page with its data and refreshes it in the background; a failed refresh keeps the last good page.
+- **Why**: the API sleeps when idle, and the GitHub job meant to keep it awake never could. That job is now deleted.
+- **Number**: with the API refusing every request, a local production build still served the full page in about 10 ms.
+- **Tradeoff**: chosen over an external pinger, which would use about 744 of the 750 free Render hours that several projects share.
+- **Limit**: other pages still wait for the server to wake after a quiet spell.
 
 ### Keep adult games out of "Popular this week" (December 2026)
 - **What**: the section, and the list it falls back to, leave out games IGDB tags with its "Erotic" theme.

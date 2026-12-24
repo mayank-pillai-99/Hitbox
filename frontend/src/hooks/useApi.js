@@ -11,14 +11,19 @@ import api from '@/utils/api';
 // - `reload()` keeps showing the previous data while it refetches (`refreshing` is true meanwhile),
 //   so refreshing after an edit doesn't flash a skeleton or unmount the page.
 //
+// - `initialData` is data the page was already rendered with. It shows at once while a quiet refresh runs,
+//   and stays if that refresh fails.
+//
 // Loading is derived from "the stored result belongs to a different request", rather than being set
 // inside the effect, which keeps renders to a minimum.
-export default function useApi(path, params, { enabled = true } = {}) {
+export default function useApi(path, params, { enabled = true, initialData } = {}) {
     const [tick, setTick] = useState(0);
-    const [result, setResult] = useState({ base: null, key: null, data: null, error: null });
-
     const base = enabled && path ? `${path}?${JSON.stringify(params ?? {})}` : null;
     const key = base && `${base}#${tick}`;
+    const [result, setResult] = useState(() =>
+        initialData ? { base, key: null, data: initialData, error: null } : { base: null, key: null, data: null, error: null },
+    );
+    const hasInitialData = Boolean(initialData);
 
     useEffect(() => {
         if (!key) return;
@@ -26,9 +31,15 @@ export default function useApi(path, params, { enabled = true } = {}) {
         // Cancelling also stops the API client from retrying on behalf of a page the visitor has left.
         const controller = new AbortController();
 
-        api.get(path, { params, signal: controller.signal })
+        // `background` keeps the "server is waking up" notice away: the visitor isn't waiting for anything.
+        api.get(path, { params, signal: controller.signal, background: hasInitialData })
             .then((res) => { if (!cancelled) setResult({ base, key, data: res.data, error: null }); })
-            .catch((error) => { if (!cancelled) setResult({ base, key, data: null, error }); });
+            .catch((error) => {
+                if (cancelled) return;
+                setResult((previous) =>
+                    hasInitialData && previous.base === base ? { ...previous, key } : { base, key, data: null, error },
+                );
+            });
 
         return () => { cancelled = true; controller.abort(); };
         // `params` is represented by `base`; listing the object itself would refetch on every render.

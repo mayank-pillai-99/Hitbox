@@ -4,7 +4,7 @@ import GameCover from '@/components/ui/GameCover';
 
 // A cover with the title and release year. The community rating is a lime tag in the corner.
 const GameCard = ({ game }) => {
-    const year = game.releaseYear || (game.releaseDate ? new Date(game.releaseDate).getFullYear() : 'TBA');
+    const year = game.releaseYear || (game.releaseDate ? new Date(game.releaseDate).getUTCFullYear() : 'TBA');
     const rating = game.rating || game.averageRating;
 
     return (

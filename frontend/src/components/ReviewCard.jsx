@@ -53,7 +53,7 @@ export default function ReviewCard({ review, showGame = false, showUser = false,
                             <span aria-hidden="true">/</span>
                         </>
                     )}
-                    <time dateTime={review.createdAt}>{formatDate(review.createdAt)}</time>
+                    <time dateTime={review.createdAt} suppressHydrationWarning>{formatDate(review.createdAt)}</time>
                 </div>
 
                 {review.text && (
