@@ -68,6 +68,13 @@ flowchart LR
 
 ## Changelog
 
+### Search by meaning: ranker and evaluation (December 2026)
+- **What**: `GET /api/search/describe` ranks 3,000 games for a plain-English request and gives a one-line reason for each, built only from IGDB tags and the member's own ratings.
+- **Why**: keyword search can't answer "something like Stardew but with combat, under 20 hours".
+- **Number**: nDCG@10 of 0.550 against 0.330 for keyword search, on 60 queries held back from tuning. Enforcing hour limits and leaving out the named game takes keyword search to 0.439 by itself.
+- **How it was graded**: by an AI (Claude), without seeing which ranker found which game. See [backend/eval](backend/eval/README.md).
+- **Limit**: "like X but Y" requests are still weak (0.315), and personal taste isn't part of the score.
+
 ### Serve the home page while the API sleeps (December 2026)
 - **What**: Vercel caches the home page with its data and refreshes it in the background; a failed refresh keeps the last good page.
 - **Why**: the API sleeps when idle, and the GitHub job meant to keep it awake never could. That job is now deleted.
@@ -160,6 +167,7 @@ Authenticated routes expect the JWT in an `x-auth-token` header. Errors are JSON
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | GET | `/api/games` | Browse and search games (`search`, `ordering`, `genres`, `platforms`, `dates`, `page`) |
+| GET | `/api/search/describe?q=` | Games for a plain-English request, ranked, each with a reason (optional auth: uses your ratings) |
 | GET | `/api/search?q=` | Search games, members and lists at once (5 each, cached 60 s) |
 | GET | `/api/games/trending` | Popular this week: IGDB visit popularity blended with Hitbox's last 7 days of reviews and status changes (cached 15 minutes) |
 | GET | `/api/games/:id` | Game details (local id or IGDB id) |

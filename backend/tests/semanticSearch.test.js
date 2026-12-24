@@ -1,7 +1,10 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildKeywordIndex, terms } from '../src/services/keywordSearch.js';
 import { findByTitle, parseQuery } from '../src/services/searchQuery.js';
 import { createEmbedder, dot, tokenize } from '../src/services/embedding.js';
+import { createReasons, tagName } from '../src/services/searchReasons.js';
+import { evaluate } from '../eval/evaluate.js';
 import { getSearchIndex } from '../src/services/searchIndex.js';
 
 const games = [
@@ -120,5 +123,68 @@ describe('semantic ranking over the real catalogue', () => {
             affinity: new Map([['Role-playing (RPG)', 1]]),
         }).results;
         expect(rpgs(personal)).toBeGreaterThan(rpgs(plain));
+    });
+});
+
+describe('reasons', () => {
+    const index = getSearchIndex();
+    const reasonFor = createReasons(index);
+    const byTitle = (title) => index.games.find((g) => g.title === title);
+
+    it('names the shared tags with the game asked about', () => {
+        const { request } = index.search('games like Slay the Spire');
+        const reason = reasonFor(byTitle('Monster Train'), request);
+        expect(reason).toMatch(/^Shares .*deck-building.* with Slay the Spire\.$/);
+    });
+
+    it('cites a game the member rated highly, never one they disliked', () => {
+        const { request } = index.search('games like Slay the Spire');
+        const hades = { id: byTitle('Hades').id, title: 'Hades' };
+        const taste = (rating) => ({ rated: [{ ...hades, rating }] });
+        expect(reasonFor(byTitle('Dicey Dungeons'), request, taste(5))).toContain('You rated Hades 5/5: also');
+        expect(reasonFor(byTitle('Dicey Dungeons'), request, taste(2))).not.toContain('Hades');
+    });
+
+    it('says so when the member already rated the game', () => {
+        const game = byTitle('Hades');
+        const { request } = index.search('roguelike');
+        const rated = [{ id: game.id, title: 'Hades', rating: 3 }];
+        expect(reasonFor(game, request, { rated })).toContain('You rated it 3/5');
+    });
+
+    it('only claims tags the game really has, for every result of every kind of query', () => {
+        for (const q of ['cozy farming game', 'like Hades but turn-based', 'rhythm game with combat']) {
+            const { request, results } = index.search(q);
+            for (const { game } of results) {
+                const own = new Set(index.tags[index.position.get(game.id)].map(tagName));
+                const claimed =
+                    reasonFor(game, request)
+                        .match(/^Tagged (.+?)\./)?.[1]
+                        .split(/, | and /) ?? [];
+                const text = [...own].join(' | ');
+                claimed.forEach((tag) => expect(text).toContain(tag));
+            }
+        }
+    });
+
+    it('shortens the genre names IGDB uses', () => {
+        expect(tagName('Role-playing (RPG)')).toBe('RPG');
+        expect(tagName("Hack and slash/Beat 'em up")).toBe('hack and slash');
+        expect(tagName('MOBA')).toBe('MOBA');
+    });
+});
+
+describe('published evaluation', () => {
+    const { results, ungraded } = evaluate();
+    const saved = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url)));
+
+    it('matches what the code scores now (run `npm run eval` after changing the ranker)', () => {
+        expect(saved('../eval/results.json')).toEqual(results);
+        expect(saved('../../frontend/src/data/searchEval.json')).toEqual(results);
+    });
+
+    it('has a grade for every result it counts', () => {
+        expect(ungraded).toBe(0);
+        expect(results.test.queries).toBe(60);
     });
 });

@@ -1,3 +1,4 @@
+import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -10,6 +11,7 @@ const { createApp } = await import('../src/app.js');
 const { clearSearchCache } = await import('../src/services/search.service.js');
 const { default: Game } = await import('../src/models/Game.js');
 const { default: List } = await import('../src/models/List.js');
+const { default: Review } = await import('../src/models/Review.js');
 const { default: User } = await import('../src/models/User.js');
 
 const igdbRecord = (id, name) => ({
@@ -145,6 +147,43 @@ describe.skipIf(!process.env.MONGO_TEST_URI)('search', () => {
         it('treats regex characters in q literally on both', async () => {
             expect((await request(app).get('/api/users?q=.*')).body.members).toEqual([]);
             expect((await request(app).get('/api/lists/discover?q=.*')).body.lists).toEqual([]);
+        });
+    });
+
+    describe('GET /api/search/describe', () => {
+        const ask = (q) => request(app).get('/api/search/describe').query({ q });
+
+        it('answers visitors without calling IGDB', async () => {
+            post.mockClear();
+            const res = await ask('something like Stardew but with combat, under 20 hours');
+            expect(res.status).toBe(200);
+            expect(res.body.personalized).toBe(false);
+            expect(res.body.understood).toMatchObject({ like: { title: 'Stardew Valley' }, maxHours: 20 });
+            expect(res.body.results).toHaveLength(10);
+            expect(res.body.results.every((r) => r.hours <= 20 && r.reason.length > 0)).toBe(true);
+            expect(post).not.toHaveBeenCalled();
+        });
+
+        it("uses the member's ratings in the reasons and links saved games by their own id", async () => {
+            const user = await User.create({ username: 'rater', email: 'rater@example.com', password: 'x' });
+            const hades = await Game.create({
+                igdbId: 113112,
+                title: 'Hades',
+                genre: ['Role-playing (RPG)', 'Adventure', 'Indie'],
+            });
+            await Review.create({ user: user._id, game: hades._id, rating: 5, text: 'Great' });
+            const token = jwt.sign({ user: { id: user._id } }, process.env.JWT_SECRET);
+
+            const res = await ask('roguelike dungeon crawler').set('x-auth-token', token);
+            expect(res.body.personalized).toBe(true);
+            const own = res.body.results.find((r) => r.game.title === 'Hades');
+            if (own) expect(own.game._id).toBe(String(hades._id));
+            expect(res.body.results.some((r) => /You rated (Hades|it) 5\/5/.test(r.reason))).toBe(true);
+        });
+
+        it('rejects a query that is too short or too long', async () => {
+            expect((await ask('ab')).status).toBe(400);
+            expect((await ask('a'.repeat(201))).status).toBe(400);
         });
     });
 });

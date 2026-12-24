@@ -132,6 +132,7 @@ export const backlog = {
 
 export const search = {
     query: z.object({ q: z.string().trim().min(2, 'Type at least 2 characters').max(60) }),
+    describeQuery: z.object({ q: z.string().trim().min(3, 'Type at least 3 characters').max(200) }),
 };
 
 export const feed = {

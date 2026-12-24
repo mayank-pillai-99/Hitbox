@@ -1,0 +1,48 @@
+{
+    "games": 3000,
+    "grades": 3944,
+    "test": {
+        "queries": 60,
+        "keyword": 0.33,
+        "keywordWithRules": 0.439,
+        "semantic": 0.55
+    },
+    "tune": {
+        "queries": 40,
+        "keyword": 0.338,
+        "keywordWithRules": 0.456,
+        "semantic": 0.614
+    },
+    "byType": {
+        "like": {
+            "queries": 12,
+            "keyword": 0.102,
+            "keywordWithRules": 0.147,
+            "semantic": 0.383
+        },
+        "twist": {
+            "queries": 12,
+            "keyword": 0.123,
+            "keywordWithRules": 0.143,
+            "semantic": 0.315
+        },
+        "describe": {
+            "queries": 24,
+            "keyword": 0.581,
+            "keywordWithRules": 0.581,
+            "semantic": 0.627
+        },
+        "time": {
+            "queries": 12,
+            "keyword": 0.263,
+            "keywordWithRules": 0.742,
+            "semantic": 0.8
+        }
+    },
+    "gainRange": [
+        0.153,
+        0.29
+    ],
+    "better": 48,
+    "worse": 11
+}
