@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { scoreTrending } from '../src/services/trending.service.js';
-import { buildPopularityQuery, buildTrendingDetailsQuery } from '../src/services/igdbQuery.js';
+import { buildBrowseQuery, buildPopularityQuery, buildTrendingDetailsQuery } from '../src/services/igdbQuery.js';
 
 describe('scoreTrending', () => {
     it('follows IGDB order when Hitbox has no activity', () => {
@@ -60,6 +60,13 @@ describe('trending queries', () => {
         expect(query).toContain('cover != null');
         expect(query).toContain('first_release_date <= 1700000000');
         expect(query).toContain('limit 3;');
+    });
+
+    it('leaves out adult games', () => {
+        expect(buildTrendingDetailsQuery([1], 1)).toContain('& themes != (42);');
+        expect(buildBrowseQuery({ excludeAdult: true })).toContain('where themes != (42);');
+        expect(buildBrowseQuery({ genres: 'rpg', excludeAdult: true })).toContain('themes != (42) & genres = [12];');
+        expect(buildBrowseQuery({})).not.toContain('themes');
     });
 
     it('rejects ids that are not positive integers, and an empty list', () => {

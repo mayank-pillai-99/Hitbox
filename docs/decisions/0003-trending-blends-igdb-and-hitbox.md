@@ -13,4 +13,4 @@ Only released games with a cover are shown. The result is cached for 15 minutes.
 ## Consequences
 - The list is live from day one and still reflects the community as it grows.
 - IGDB does not document the time window of its visit counts, so the IGDB half is "what people are looking at now", not an exact seven days. The Hitbox half is exactly seven days.
-- Some entries are obscure games with high visit counts; that is the real data and is left unfiltered.
+- Some entries are obscure games with high visit counts; that is the real data and is left in. Games IGDB tags with its "Erotic" theme are the exception and are never shown (9 of the 40 candidates on 24 December 2026).

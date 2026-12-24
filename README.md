@@ -67,6 +67,13 @@ flowchart LR
 
 ## Changelog
 
+### Keep adult games out of "Popular this week" (December 2026)
+- **What**: the section, and the list it falls back to, leave out games IGDB tags with its "Erotic" theme.
+- **Why**: it follows IGDB's most-visited list, and an adult game had reached the home page.
+- **Number**: 9 of the 40 games it draws from carried that tag when this shipped.
+- **Kept**: mainstream 18-rated games such as Grand Theft Auto, because the filter uses the theme, not age ratings.
+- **Limit**: it relies on IGDB's tagging, and browse and search are not filtered.
+
 ### Retry while the API server wakes (December 2026)
 - **What**: pages retry failed reads for about 90 seconds and show a "server is waking up" notice meanwhile.
 - **Why**: Render sometimes rejects requests to a sleeping free service with a 429, and every section then showed "Could not load".

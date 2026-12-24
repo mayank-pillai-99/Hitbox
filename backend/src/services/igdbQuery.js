@@ -43,6 +43,10 @@ export const DETAIL_FIELDS =
 export const EXTRAS_FIELDS =
     'screenshots.image_id, videos.video_id, videos.name, similar_games.name, similar_games.cover.url';
 
+// IGDB's "Erotic" theme. Games with no themes at all still pass. Age ratings aren't used: they would
+// also drop ordinary 18-rated games, and most adult games on IGDB have no rating anyway.
+const NOT_ADULT = 'themes != (42)';
+
 export const quote = (value) =>
     `"${String(value)
         .replace(/[\\"]/g, '\\$&')
@@ -55,8 +59,17 @@ const toUnixSeconds = (value) => {
     return Number.isNaN(ms) ? null : Math.floor(ms / 1000);
 };
 
-export function buildBrowseQuery({ search, ordering, platforms, genres, dates, page = 1, limit = PAGE_SIZE }) {
-    const where = [];
+export function buildBrowseQuery({
+    search,
+    ordering,
+    platforms,
+    genres,
+    dates,
+    page = 1,
+    limit = PAGE_SIZE,
+    excludeAdult = false,
+}) {
+    const where = excludeAdult ? [NOT_ADULT] : [];
 
     const genreIds = genres && GENRES[genres.toLowerCase()];
     if (genreIds) where.push(anyOf('genres', genreIds));
@@ -99,7 +112,7 @@ export const buildPopularityQuery = (limit) => {
     return `fields game_id, value; where popularity_type = ${VISITS_POPULARITY_TYPE} & game_id != null; sort value desc; limit ${n};`;
 };
 
-// Released games with a cover, from a list of IGDB ids. Trending lists show covers, and an
+// Released games with a cover and no adult theme, from a list of IGDB ids. Trending lists show covers, and an
 // unreleased or cover-less entry would look broken on the home page.
 export const buildTrendingDetailsQuery = (ids, nowSeconds) => {
     const clean = ids.map(Number);
@@ -108,7 +121,7 @@ export const buildTrendingDetailsQuery = (ids, nowSeconds) => {
     }
     const now = Math.floor(Number(nowSeconds));
     if (!Number.isFinite(now)) throw new TypeError('nowSeconds must be a number');
-    return `fields ${LIST_FIELDS}; where id = (${clean.join(',')}) & cover != null & first_release_date != null & first_release_date <= ${now}; limit ${clean.length};`;
+    return `fields ${LIST_FIELDS}; where id = (${clean.join(',')}) & cover != null & first_release_date != null & first_release_date <= ${now} & ${NOT_ADULT}; limit ${clean.length};`;
 };
 
 // Time-to-beat rows for many games at once. Games IGDB has no data for are simply absent.

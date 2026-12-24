@@ -64,7 +64,7 @@ const weeklyActivity = async (now) => {
 const recentlyPopular = async (now) => {
     const year = 365 * 24 * 60 * 60 * 1000;
     const dates = `${new Date(now - year).toISOString().slice(0, 10)},${new Date(now).toISOString().slice(0, 10)}`;
-    const { data } = await igdb.post('/games', buildBrowseQuery({ dates, page: 1 }));
+    const { data } = await igdb.post('/games', buildBrowseQuery({ dates, page: 1, excludeAdult: true }));
     return data.map(mapIGDBGame);
 };
 

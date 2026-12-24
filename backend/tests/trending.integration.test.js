@@ -113,6 +113,7 @@ describe.skipIf(!process.env.MONGO_TEST_URI)('trending games', () => {
         const res = await request(app).get('/api/games/trending');
         expect(res.status).toBe(200);
         expect(res.body.results.map((g) => g.title)).toEqual(['G501', 'G502']);
+        expect(post.mock.calls.at(-1)[1]).toContain('themes != (42)'); // the fallback filters adult games too
     });
 
     it('is not mistaken for a game id', async () => {
