@@ -6,7 +6,7 @@ A full-stack social app for gamers in the spirit of Letterboxd and Backloggd, wi
 
 **[Live site](https://hitbox-6d3o.vercel.app)** · **[API health](https://hitbox-b83d.onrender.com/health)**
 
-> The API runs on a free tier that sleeps when quiet. The first request after a quiet spell can take up to a minute; the site tells you when that is happening, and a scheduled ping keeps it awake most of the time.
+> The API runs on a free tier that sleeps when quiet. The first request after a quiet spell can take up to a minute; the site says so and keeps retrying until the data arrives.
 
 ![Home page](docs/images/home.jpg)
 
@@ -44,7 +44,6 @@ flowchart LR
   A --> M[(MongoDB Atlas)]
   A -->|Twitch OAuth token| T[Twitch]
   A -->|games, media, popularity,<br/>time to beat| I[IGDB]
-  G[GitHub Actions] -->|ping every 10 min| A
 ```
 
 - **Frontend**: Next.js 16 (App Router), React 19, Tailwind 4. Game, list and member pages render their titles and share previews on the server; the rest is client-side with a small data hook (`useApi`).
@@ -65,6 +64,15 @@ flowchart LR
 - **Frontend**: component and hook tests (vitest and Testing Library); an automated axe scan found 0 WCAG 2.1 AA violations across the main pages, and no page scrolls sideways at 375px.
 - **CI** (GitHub Actions) runs lint, formatting, tests and the build for both apps on every push.
 - Validation on every route, rate limiting, security headers, structured logging, and a short list of [known gaps](docs/security.md).
+
+## Changelog
+
+### Retry while the API server wakes (December 2026)
+- **What**: pages retry failed reads for about 90 seconds and show a "server is waking up" notice meanwhile.
+- **Why**: Render sometimes rejects requests to a sleeping free service with a 429, and every section then showed "Could not load".
+- **Number**: against a simulated server that rejected everything for 20 seconds, all 5 homepage requests had recovered by 22.1 seconds and no section failed.
+- **Also learned**: the GitHub keep-awake job ran 251 times in 60 days instead of about 8,600, so it never kept the server awake.
+- **Limit**: logging in or posting while the server is asleep can still fail, because writes are not repeated.
 
 ## Tech stack
 
