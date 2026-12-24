@@ -23,12 +23,14 @@ export default function useApi(path, params, { enabled = true } = {}) {
     useEffect(() => {
         if (!key) return;
         let cancelled = false;
+        // Cancelling also stops the API client from retrying on behalf of a page the visitor has left.
+        const controller = new AbortController();
 
-        api.get(path, { params })
+        api.get(path, { params, signal: controller.signal })
             .then((res) => { if (!cancelled) setResult({ base, key, data: res.data, error: null }); })
             .catch((error) => { if (!cancelled) setResult({ base, key, data: null, error }); });
 
-        return () => { cancelled = true; };
+        return () => { cancelled = true; controller.abort(); };
         // `params` is represented by `base`; listing the object itself would refetch on every render.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [key]);
