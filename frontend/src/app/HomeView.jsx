@@ -58,6 +58,7 @@ export default function HomeView({ snapshot = {} }) {
                         ) : (
                             <Link href="/signup" className="btn-primary">Start logging</Link>
                         )}
+                        <Link href="/find" className="btn-ghost">Describe a game</Link>
                         <Link href="/games" className="btn-ghost">Browse games</Link>
                     </div>
 

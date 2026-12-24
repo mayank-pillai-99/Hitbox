@@ -25,6 +25,7 @@ Open any member's profile to see how alike your ratings are: a match percentage,
 ## Features
 
 - **Discover**: browse and search 500K+ games from IGDB with filters and sorting that live in the URL; *Popular this week* blends IGDB's visit popularity with Hitbox's own activity; instant search across games, members and lists.
+- **Find by description**: ask for "something like Stardew but with combat, under 20 hours" and get ranked games with a reason for each, using your own ratings when you're logged in. [Measured](backend/eval/README.md) against keyword search.
 - **Game pages**: ratings histogram, played/playing/want-to-play counts, trailer, screenshot gallery, similar games, typical time to beat, and "members who liked this also liked".
 - **Review and track**: 1-5 star reviews with a spoiler toggle, likes, and statuses (played, playing, want to play).
 - **Lists and comments**: curated lists with discussion threads.
@@ -67,6 +68,13 @@ flowchart LR
 - Validation on every route, rate limiting, security headers, structured logging, and a short list of [known gaps](docs/security.md).
 
 ## Changelog
+
+### Search by meaning: the page (December 2026)
+- **What**: a *Find* page takes a request in plain English and shows ranked games with reasons, next to a table of how well the search scores.
+- **Why**: a claim that search is "smart" should come with its measurement, including where it is weak.
+- **Number**: on the live server, the first search after a start took 6.2 s (it loads the catalogue) and the next three took 0.4 to 1.5 s.
+- **Kept honest**: the table reads the evaluation's own output, and a test fails if the ranker changes without re-running it.
+- **Limit**: it knows 3,000 games, and hours come from IGDB, which has a few wrong ones (Monster Train is listed at 1 hour).
 
 ### Search by meaning: ranker and evaluation (December 2026)
 - **What**: `GET /api/search/describe` ranks 3,000 games for a plain-English request and gives a one-line reason for each, built only from IGDB tags and the member's own ratings.
@@ -129,6 +137,8 @@ cd backend  && npm run lint && npm run format:check && npm test
 MONGO_TEST_URI=mongodb://127.0.0.1:27017/hitbox-test npm test
 
 cd frontend && npm run lint && npm test && npm run build
+
+cd backend  && npm run eval    # scores search against the graded queries
 ```
 
 ## Project structure
@@ -142,6 +152,7 @@ backend/src
   routes/       thin route handlers
   schemas/      zod schemas for every request
   services/     game caching, IGDB queries, scoring (recommend, backlog, taste match, trending), search, feed
+backend/data, backend/eval   search catalogue; test queries, grades and scores
 frontend/src
   app/          pages (server wrappers for game, list and member pages)
   components/   domain components; components/ui holds the shared design-system pieces

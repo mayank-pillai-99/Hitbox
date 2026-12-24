@@ -12,7 +12,7 @@ const MIN_CHARS = 2;
 const defaultFetcher = (q) => api.get('/search', { params: { q } }).then((res) => res.data);
 
 // Flattens grouped results into one ordered list of options, so keyboard navigation can walk them.
-// The last option always goes to the full games search.
+// The last options go to the full games search and, for longer text, to search by description.
 export function buildOptions(results, q) {
     const options = [];
     for (const game of results?.games ?? []) {
@@ -25,6 +25,10 @@ export function buildOptions(results, q) {
         options.push({ group: 'Lists', key: `list-${list._id}`, href: `/lists/${list._id}`, list, label: list.name });
     }
     options.push({ group: null, key: 'all', href: `/games?search=${encodeURIComponent(q)}`, label: `See all game results for "${q}"`, isAll: true });
+    // One or two words are nearly always a title; a longer phrase may be a description.
+    if (q.trim().split(/\s+/).length >= 3) {
+        options.push({ group: null, key: 'describe', href: `/find?q=${encodeURIComponent(q)}`, label: `Find games described as "${q}"`, isAll: true });
+    }
     return options;
 }
 

@@ -29,6 +29,12 @@ describe('buildOptions', () => {
         expect(options.map((o) => o.href)).toEqual(['/games/7', '/users/dana', '/lists/l1', '/games?search=cel']);
     });
 
+    it('offers search by description for phrases, not for titles of a word or two', () => {
+        const hrefs = (q) => buildOptions(null, q).map((o) => o.href);
+        expect(hrefs('zelda')).toEqual(['/games?search=zelda']);
+        expect(hrefs('cozy farming game')).toContain('/find?q=cozy%20farming%20game');
+    });
+
     it('encodes the term in the full-search link', () => {
         expect(buildOptions({}, 'a b&c').at(-1).href).toBe('/games?search=a%20b%26c');
     });

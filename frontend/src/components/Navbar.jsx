@@ -10,6 +10,7 @@ import SearchBox from '@/components/SearchBox';
 
 const LINKS = [
     { href: '/games', label: 'Games' },
+    { href: '/find', label: 'Find' },
     { href: '/lists', label: 'Lists' },
     { href: '/members', label: 'Members' },
 ];
