@@ -132,3 +132,15 @@ export const buildTimeToBeatQuery = (ids) => {
     }
     return `fields game_id, hastily, normally, completely; where game_id = (${clean.join(',')}); limit ${clean.length};`;
 };
+
+// Games for the semantic-search catalogue (scripts/build-catalogue.js): the most-rated main games, standalone
+// expansions, remakes, remasters and expanded editions that have a cover and a summary.
+const CATALOGUE_TYPES = [0, 4, 8, 9, 10];
+const CATALOGUE_FIELDS =
+    'name, slug, cover.url, first_release_date, total_rating, total_rating_count, summary, genres.name, themes.name, keywords.name, game_modes.name, player_perspectives.name, similar_games';
+
+export const buildCatalogueQuery = ({ limit, offset }) => {
+    if (!Number.isInteger(limit) || limit < 1 || limit > 500) throw new TypeError('limit must be 1 to 500');
+    if (!Number.isInteger(offset) || offset < 0) throw new TypeError('offset must be zero or more');
+    return `fields ${CATALOGUE_FIELDS}; where cover != null & summary != null & first_release_date != null & version_parent = null & game_type = (${CATALOGUE_TYPES.join(',')}) & ${NOT_ADULT}; sort total_rating_count desc; limit ${limit}; offset ${offset};`;
+};

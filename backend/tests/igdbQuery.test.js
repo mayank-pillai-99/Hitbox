@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildBrowseQuery, buildDetailQuery, quote } from '../src/services/igdbQuery.js';
+import { buildBrowseQuery, buildCatalogueQuery, buildDetailQuery, quote } from '../src/services/igdbQuery.js';
 
 describe('quote', () => {
     it('escapes quotes and backslashes so input stays inside the string', () => {
@@ -66,5 +66,20 @@ describe('buildDetailQuery', () => {
         expect(() => buildDetailQuery('1; delete')).toThrow(TypeError);
         expect(() => buildDetailQuery('-3')).toThrow(TypeError);
         expect(() => buildDetailQuery('1.5')).toThrow(TypeError);
+    });
+});
+
+describe('buildCatalogueQuery', () => {
+    it('asks for the most-rated games and leaves adult ones out', () => {
+        const query = buildCatalogueQuery({ limit: 500, offset: 1000 });
+        expect(query).toContain('themes != (42)');
+        expect(query).toContain('sort total_rating_count desc');
+        expect(query).toContain('limit 500; offset 1000;');
+    });
+
+    it('rejects paging values that are not whole numbers in range', () => {
+        expect(() => buildCatalogueQuery({ limit: 501, offset: 0 })).toThrow(TypeError);
+        expect(() => buildCatalogueQuery({ limit: 10, offset: -1 })).toThrow(TypeError);
+        expect(() => buildCatalogueQuery({ limit: 10, offset: '0; fields *' })).toThrow(TypeError);
     });
 });
