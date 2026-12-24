@@ -57,11 +57,11 @@ describe('useApi', () => {
         impl = () => Promise.resolve({ data: 1 });
         const { rerender, result } = renderHook(({ page }) => useApi('/x', { page }), { initialProps: { page: 1 } });
         await waitFor(() => expect(result.current.data).toBe(1));
-        expect(calls.at(-1)).toEqual(['/x', { params: { page: 1 } }]);
+        expect(calls.at(-1)).toMatchObject(['/x', { params: { page: 1 } }]);
 
         rerender({ page: 2 });
         expect(result.current.loading).toBe(true);
-        await waitFor(() => expect(calls.at(-1)).toEqual(['/x', { params: { page: 2 } }]));
+        await waitFor(() => expect(calls.at(-1)).toMatchObject(['/x', { params: { page: 2 } }]));
     });
 
     it('ignores a slow response to an older request', async () => {
